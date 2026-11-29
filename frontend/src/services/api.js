@@ -200,4 +200,19 @@ export const adminService = {
   },
 };
 
+export const getApiErrorMessage = (err, fallback = 'Request failed. Please try again.') => {
+  const validationErrors = err?.response?.data?.data;
+  if (validationErrors && typeof validationErrors === 'object' && !Array.isArray(validationErrors)) {
+    const firstMsg = Object.values(validationErrors).find((v) => typeof v === 'string' && v.trim());
+    if (firstMsg) return firstMsg;
+  }
+  if (err?.response?.data?.message) {
+    return err.response.data.message;
+  }
+  if (!err?.response && err?.code === 'ERR_NETWORK') {
+    return 'Unable to reach the server. If the backend is waking up from sleep, please wait a few seconds and try again.';
+  }
+  return err?.message || fallback;
+};
+
 export default api;

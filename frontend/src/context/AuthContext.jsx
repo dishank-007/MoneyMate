@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { authService, userService } from '../services/api';
+import api, { authService, userService } from '../services/api';
 
 const AuthContext = createContext();
 
@@ -32,6 +32,9 @@ export const AuthProvider = ({ children }) => {
           console.warn('Failed to verify existing session:', err);
           logout();
         }
+      } else {
+        // Pre-warm sleeping free-tier backends (e.g. Render) when opening the site
+        api.get('/health').catch(() => {});
       }
       setLoading(false);
     };
